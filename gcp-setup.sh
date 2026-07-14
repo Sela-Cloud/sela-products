@@ -1,9 +1,19 @@
 #!/bin/bash
 set -e
 
-# Prompt for Project ID if not set
+# Auto-detect Project ID from gcloud if not set
+if [ -z "$PROJECT_ID" ]; then
+    PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
+fi
+
+# Prompt for Project ID if not set, or confirm auto-detected project
 if [ -z "$PROJECT_ID" ]; then
     read -p "Enter Google Cloud Project ID: " PROJECT_ID < /dev/tty
+else
+    read -p "Use auto-detected Project ID '$PROJECT_ID'? [Y/n]: " CONFIRM < /dev/tty
+    if [[ "$CONFIRM" =~ ^[Nn] ]]; then
+        read -p "Enter Google Cloud Project ID: " PROJECT_ID < /dev/tty
+    fi
 fi
 
 if [ -z "$PROJECT_ID" ]; then
