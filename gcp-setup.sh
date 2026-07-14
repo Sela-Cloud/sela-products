@@ -3,7 +3,7 @@ set -e
 
 # Prompt for Project ID if not set
 if [ -z "$PROJECT_ID" ]; then
-    read -p "Enter Google Cloud Project ID: " PROJECT_ID
+    read -p "Enter Google Cloud Project ID: " PROJECT_ID < /dev/tty
 fi
 
 if [ -z "$PROJECT_ID" ]; then

@@ -3,7 +3,7 @@ set -e
 
 # Prompt for Subscription ID if not set
 if [ -z "$SUBSCRIPTION_ID" ]; then
-    read -p "Enter Microsoft Azure Subscription ID: " SUBSCRIPTION_ID
+    read -p "Enter Microsoft Azure Subscription ID: " SUBSCRIPTION_ID < /dev/tty
 fi
 
 if [ -z "$SUBSCRIPTION_ID" ]; then
