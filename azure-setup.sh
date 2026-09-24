@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+# Sela Guard's multi-tenant app registration (SelaGuardPlatform).
+# This is a public identifier, not a secret.
+SELAGUARD_CLIENT_ID="53b53a0b-d36b-497b-b5e9-665df1b2e015"
+
 # Auto-detect Subscription ID from az CLI if not set
 if [ -z "$SUBSCRIPTION_ID" ]; then
     SUBSCRIPTION_ID=$(az account show --query id -o tsv 2>/dev/null)
@@ -24,10 +28,24 @@ fi
 echo "Setting active Azure subscription to $SUBSCRIPTION_ID..."
 az account set --subscription "$SUBSCRIPTION_ID"
 
-echo "Creating App Registration / Service Principal with Reader access..."
-az ad sp create-for-rbac \
-  --name "SelaGuardScanner" \
-  --role "Reader" \
-  --scopes "/subscriptions/$SUBSCRIPTION_ID"
+# Add Sela Guard to this tenant (creates its service principal).
+# Requires an Entra role that can add enterprise applications, e.g.
+# Application Administrator or Global Administrator.
+if az ad sp show --id "$SELAGUARD_CLIENT_ID" >/dev/null 2>&1; then
+    echo "Sela Guard is already added to this tenant."
+else
+    echo "Adding Sela Guard to your tenant..."
+    az ad sp create --id "$SELAGUARD_CLIENT_ID" >/dev/null
+fi
 
-echo "Azure Onboarding complete! Please copy the credentials output above and configure Sela Guard."
+# Grant read-only access to the subscription.
+# Requires Owner or User Access Administrator on the subscription.
+echo "Granting Sela Guard Reader access on subscription $SUBSCRIPTION_ID..."
+az role assignment create \
+  --assignee "$SELAGUARD_CLIENT_ID" \
+  --role "Reader" \
+  --scope "/subscriptions/$SUBSCRIPTION_ID" >/dev/null
+
+echo ""
+echo "Azure onboarding complete. No credentials to copy."
+echo "Open Sela Guard and run an Azure audit on subscription: $SUBSCRIPTION_ID"
