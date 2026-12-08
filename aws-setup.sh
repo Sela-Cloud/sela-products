@@ -10,7 +10,7 @@ cat > trust-policy.json << 'EOF'
       "Sid": "SelaGuardRole",
       "Effect": "Allow",
       "Principal": {
-        "AWS": "arn:aws:iam::044605290878:user/SelaGuard"
+        "AWS": "arn:aws:iam::396913719519:user/SelaGuard"
       },
       "Action": "sts:AssumeRole"
     }
